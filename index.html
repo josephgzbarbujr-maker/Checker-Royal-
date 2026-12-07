@@ -1,4 +1,5 @@
-lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -366,7 +367,7 @@ h1{margin:0;font-family:var(--fd);font-size:clamp(28px,7vw,36px);line-height:1.0
     <div class="netmsg" id="netMsg" role="status" aria-live="polite"></div>
     <div class="card rules">
       <h2>How it works</h2>
-      <p>One player creates a room and shares the five-letter code. The other player types it in. The room creator plays first as red. Both phones need an internet connection, and keep this page open during the game.</p>
+      <p>One player creates a room and shares the five-letter code. The other player types it in. The room creator plays first as red. Both phones need an internet connection, and keep this page open during the game. It connects phone to phone when it can and through a relay when it can't, so it works across countries.</p>
       <p>Moves are checked on both phones, so every move has to be legal. You can send quick reactions during the game.</p>
     </div>
   </section>
@@ -878,7 +879,7 @@ function endGame(winner,resigned){
 }
 
 /* ================= online rooms (PeerJS, peer to peer) ================= */
-var net={peer:null,conn:null,role:null,code:'',lastSeen:0,hb:null,watch:null,hostColor:'r',gn:0,ackN:0,stT:null,remMe:false,remOpp:false,started:false,joinT:null};
+var net={peer:null,conn:null,role:null,code:'',lastSeen:0,hb:null,watch:null,hostColor:'r',relay:null,gn:0,ackN:0,stT:null,remMe:false,remOpp:false,started:false,joinT:null};
 var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var PEER_OPTS={debug:0,config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
@@ -892,53 +893,123 @@ function peerErr(e){
   if(t==='browser-incompatible')return 'This browser does not support online play. Try Chrome or Safari.';
   return 'Connection problem'+(t?' ('+t+')':'')+'. Try again.';
 }
+/* ---- relay link (ntfy.sh): used when two phones cannot connect directly, for example across countries or on mobile data ---- */
+function emitter(o){o.h={};o.on=function(e,f){(o.h[e]=o.h[e]||[]).push(f)};o.emit=function(e,a){(o.h[e]||[]).slice().forEach(function(f){try{f(a)}catch(x){}})}}
+function Relay(topic){
+  var r=this,ws=null,q=Promise.resolve(),lastId=null,seen={},stopped=false,retry=0;
+  emitter(r);r.me=Math.random().toString(36).slice(2,10);r.ready=false;
+  function connect(){
+    if(stopped)return;
+    try{ws=new WebSocket('wss://ntfy.sh/'+topic+'/ws'+(lastId?'?since='+lastId:''))}catch(e){r.emit('fail');return}
+    ws.onopen=function(){retry=0;if(!r.ready){r.ready=true;r.emit('ready')}};
+    ws.onmessage=function(ev){
+      var m;try{m=JSON.parse(ev.data)}catch(e){return}
+      if(!m||m.event!=='message'||seen[m.id])return;
+      seen[m.id]=1;lastId=m.id;
+      var inner;try{inner=JSON.parse(m.message)}catch(e){return}
+      if(inner&&inner.s&&inner.s!==r.me)r.emit('msg',inner);
+    };
+    ws.onclose=function(){if(stopped)return;if(++retry>6){r.emit('fail');return}setTimeout(connect,Math.min(4000,600*retry))};
+    ws.onerror=function(){};
+  }
+  r.start=connect;
+  r.post=function(o){
+    o.s=r.me;var body=JSON.stringify(o);
+    q=q.then(function(){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:body}).then(function(res){if(res.status===429)r.emit('limit')}).catch(function(){r.emit('posterr')})});
+  };
+  r.stop=function(){stopped=true;try{ws&&ws.close()}catch(e){}};
+}
+function relayConn(relay,peerId){
+  var c={open:true,relay:true,peerId:peerId};emitter(c);
+  c.send=function(d){relay.post({to:peerId,t:'rd',d:d})};
+  c.close=function(){if(!c.open)return;c.open=false;relay.post({to:peerId,t:'rbye'});c.emit('close')};
+  relay.on('msg',function(m){
+    if(m.s!==peerId||m.to!==relay.me)return;
+    if(m.t==='rd')c.emit('data',m.d);
+    else if(m.t==='rbye'&&c.open){c.open=false;c.emit('close')}
+  });
+  relay.on('fail',function(){if(c.open){c.open=false;c.emit('close')}});
+  return c;
+}
 function genCode(){var c='';for(var i=0;i<5;i++)c+=ALPHA[(Math.random()*ALPHA.length)|0];return c}
 function netMsg(t,cls){var el=$('netMsg');el.textContent=t||'';el.className='netmsg'+(cls?' '+cls:'')}
 function netSend(o){if(net.conn&&net.conn.open){try{net.conn.send(o)}catch(e){}}}
 function netClose(){
   clearInterval(net.hb);clearInterval(net.watch);clearTimeout(net.joinT);clearInterval(net.stT);net.gn=0;net.ackN=0;
-  var oc=net.conn,op=net.peer;net.peer=null;net.conn=null;
+  var oc=net.conn,op=net.peer,rl=net.relay;net.peer=null;net.conn=null;net.relay=null;
   try{if(oc)oc.close()}catch(e){}
   try{if(op)op.destroy()}catch(e){}
+  try{if(rl)rl.stop()}catch(e){}
   net.role=null;net.started=false;net.remMe=net.remOpp=false;net.code=net.code||'';
   $('hostRoom').hidden=true;$('hostIdle').hidden=false;
 }
 function showOnline(){
   $('home').hidden=true;$('game').hidden=true;$('online').hidden=false;window.scrollTo(0,0);audio();
   $('hostRules').textContent='Rules: '+(set.rules==='flying'?'long-jump kings':'short kings')+'. Change this in Game setup on the menu. You play first as red.';
-  netMsg(window.Peer?'':LOAD_MSG,window.Peer?'':'bad');
+  netMsg('');
 }
 function createRoom(){
-  if(!window.Peer){netMsg(LOAD_MSG,'bad');return}
   netClose();netMsg('Creating your room...');
   net.role='host';net.code=genCode();net.hostColor='r';
-  var p;try{p=new Peer('checker-royal-'+net.code,PEER_OPTS)}catch(e){netMsg('Could not create a room: '+(e&&e.message||e),'bad');return}
-  net.peer=p;
-  clearTimeout(net.joinT);
+  var shown=false;
+  function show(){if(shown)return;shown=true;clearTimeout(net.joinT);netMsg('');$('roomCode').textContent=net.code;$('hostRoom').hidden=false;$('hostIdle').hidden=true;sfx.select()}
+  /* relay listener: works even when a direct link is blocked */
+  var rl=new Relay('checkerroyal-'+net.code);net.relay=rl;
+  rl.on('ready',show);
+  rl.on('msg',function(m){
+    if(m.t!=='rhello')return;
+    if(net.conn){if(net.conn.relay&&net.conn.peerId===m.s)rl.post({to:m.s,t:'rwelcome'});return}
+    var c=relayConn(rl,m.s);rl.post({to:m.s,t:'rwelcome'});wire(c);c.emit('open');
+  });
+  rl.on('limit',function(){netMsg('The relay is busy right now. Wait a minute and try again.','bad')});
+  rl.start();
+  /* direct phone-to-phone link, used when the networks allow it */
+  var p=null;
+  if(window.Peer){try{p=new Peer('checker-royal-'+net.code,PEER_OPTS)}catch(e){p=null}}
+  if(p){
+    net.peer=p;
+    p.on('open',show);
+    p.on('connection',function(c){
+      if(net.conn){c.on('open',function(){try{c.send({t:'full'})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}},300)});return}
+      wire(c);
+    });
+    p.on('error',function(e){if(e.type==='unavailable-id')createRoom()});
+  }
   net.joinT=setTimeout(function(){
-    if(net.peer===p&&$('hostRoom').hidden){netMsg('The room server did not answer. Check your internet, turn off VPN or data saver, try Wi-Fi, then try again.','bad');netClose()}
+    if(!shown){netMsg('Could not reach the room servers. Check your internet, turn off VPN or data saver, and try again.','bad');netClose()}
   },12000);
-  p.on('open',function(){clearTimeout(net.joinT);netMsg('');$('roomCode').textContent=net.code;$('hostRoom').hidden=false;$('hostIdle').hidden=true;sfx.select()});
-  p.on('disconnected',function(){if(net.peer===p&&!net.started){netMsg('Lost contact with the room server. Cancel and create the room again.','bad')}});
-  p.on('connection',function(c){
-    if(net.conn){c.on('open',function(){try{c.send({t:'full'})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}},300)});return}
-    wire(c);
-  });
-  p.on('error',function(e){
-    if(e.type==='unavailable-id'){createRoom();return}
-    clearTimeout(net.joinT);netMsg(peerErr(e),'bad');
-  });
 }
 function joinRoom(){
   var code=$('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){netMsg('Enter the five-character room code.','bad');return}
-  if(!window.Peer){netMsg(LOAD_MSG,'bad');return}
   netClose();net.role='guest';net.code=code;netMsg('Joining room '+code+'...');
-  var p;try{p=new Peer(undefined,PEER_OPTS)}catch(e){netMsg('Could not connect: '+(e&&e.message||e),'bad');return}
+  var usedRelay=false;
+  function viaRelay(){
+    if(usedRelay||(net.conn&&net.conn.open))return;
+    usedRelay=true;
+    if(net.conn){var oc=net.conn;net.conn=null;try{oc.close()}catch(e){}}
+    if(net.peer){var pp=net.peer;net.peer=null;try{pp.destroy()}catch(e){}}
+    netMsg('Connecting through the relay...');
+    var rl=new Relay('checkerroyal-'+code);net.relay=rl;var tries=0,tm=null;
+    rl.on('ready',function(){
+      function hello(){if(net.conn||net.started||tries++>6){clearInterval(tm);return}rl.post({t:'rhello'})}
+      hello();tm=setInterval(hello,2000);
+    });
+    rl.on('msg',function(m){
+      if(m.t==='rwelcome'&&m.to===rl.me&&!net.conn){clearInterval(tm);var c=relayConn(rl,m.s);wire(c);c.emit('open')}
+    });
+    rl.on('limit',function(){netMsg('The relay is busy right now. Wait a minute and try again.','bad')});
+    rl.on('fail',function(){if(!net.conn)netMsg('Could not reach the relay. Check your internet connection.','bad')});
+    rl.start();
+    clearTimeout(net.joinT);
+    net.joinT=setTimeout(function(){if(!net.started)netMsg('Could not connect to that room. Check the code and make sure the host is still on the waiting screen.','bad')},16000);
+  }
+  if(!window.Peer){viaRelay();return}
+  var p;try{p=new Peer(undefined,PEER_OPTS)}catch(e){viaRelay();return}
   net.peer=p;
   p.on('open',function(){wire(p.connect('checker-royal-'+code,{reliable:true}))});
-  p.on('error',function(e){netMsg(peerErr(e),'bad');clearTimeout(net.joinT)});
-  net.joinT=setTimeout(function(){if(!net.started){netMsg('Could not connect to that room. Check the code, make sure the host is still waiting, and try again. If it keeps failing, try Wi-Fi on both phones.','bad');var pp=net.peer;net.peer=null;try{pp&&pp.destroy()}catch(e){}}},15000);
+  p.on('error',function(){viaRelay()});
+  net.joinT=setTimeout(viaRelay,6000);
 }
 function wire(c){
   net.conn=c;net.lastSeen=Date.now();
@@ -947,8 +1018,9 @@ function wire(c){
     if(net.role==='host'&&!net.started){startOnline();showGame();newGame(G);popText('Opponent joined. Game on!')}
     if(net.role==='guest'){netSend({t:'hello'});[1500,3500,6000].forEach(function(ms){setTimeout(function(){if(!net.started&&net.conn===c)netSend({t:'hello'})},ms)})}
     clearInterval(net.hb);clearInterval(net.watch);
-    net.hb=setInterval(function(){netSend({t:'ping'})},4000);
-    net.watch=setInterval(function(){if(net.started&&Date.now()-net.lastSeen>18000)lostConn('The connection timed out.')},3000);
+    var hbMs=c.relay?45000:4000,toMs=c.relay?130000:18000;
+    net.hb=setInterval(function(){netSend({t:'ping'})},hbMs);
+    net.watch=setInterval(function(){if(net.started&&Date.now()-net.lastSeen>toMs)lostConn('The connection timed out.')},3000);
   });
   c.on('data',onNet);
   c.on('close',function(){if(net.conn===c)lostConn('Your opponent left the game.')});
