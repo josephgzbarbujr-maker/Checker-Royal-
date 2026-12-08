@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100c">
-<title>Checker Royal</title>
+<title>Checker LIB</title>
 <style>
 :root{
   --bg:#14100c; --glow:#2b1f14; --bg2:#1d1610; --panel:#251c14; --panel2:#2f241a; --line:#44352a; --fg:#f4ead8; --muted:#b4a58f;
@@ -152,10 +152,13 @@ h1{margin:0;font-family:var(--fd);font-size:clamp(28px,7vw,36px);line-height:1.0
 @keyframes breathe{50%{opacity:.6;transform:translateX(-50%) scale(1.08)}}
 .sp-crown{width:68px;height:68px;fill:#e3a94b;filter:drop-shadow(0 6px 18px rgba(227,169,75,.5));animation:crown 3.2s ease-in-out infinite;position:relative}
 @keyframes crown{50%{transform:translateY(-6px)}}
-.sp-title{position:relative;margin:10px 0 6px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(46px,15vw,76px);line-height:.98;letter-spacing:-.01em;
+.bc{display:inline-block;position:relative;width:0;height:0}
+.bc svg{position:absolute;width:.6em;height:.6em;left:-.46em;bottom:.5em;transform:rotate(26deg);transform-origin:50% 100%;fill:#f0bd62;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+h1 .bc svg{fill:var(--brass)}
+.sp-title{position:relative;margin:10px 0 6px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(46px,15vw,76px);line-height:1.1;letter-spacing:-.01em;
   background:linear-gradient(180deg,#fff3d2 0%,#f0bd62 48%,#b9791d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 .sp-tag{position:relative;margin:0;color:#b4a58f;font-size:15px;letter-spacing:.18em;text-transform:uppercase}
-.sp-pieces{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:34px 0 34px;height:120px}
+.sp-pieces{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:40px 0 34px;height:120px}
 .sp-pieces .pw{width:84px;height:84px;display:flex;align-items:center;justify-content:center;animation:float 3.6s ease-in-out infinite;animation-delay:var(--d)}
 .sp-pieces .pw.big{width:112px;height:112px}
 .sp-pieces .pc{width:84%;height:84%}
@@ -208,11 +211,10 @@ h1{margin:0;font-family:var(--fd);font-size:clamp(28px,7vw,36px);line-height:1.0
 <div id="app" data-board="classic">
 
   <!-- START SCREEN -->
-  <div class="splash" id="splash" role="dialog" aria-label="Checker Royal start screen">
+  <div class="splash" id="splash" role="dialog" aria-label="Checker LIB start screen">
     <div class="sp-glow"></div>
     <div class="sp-floor" aria-hidden="true"><i></i></div>
-    <svg class="sp-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM3 7l4.5 4L12 4l4.5 7L21 7l-1.8 10H4.8z"/></svg>
-    <h1 class="sp-title">Checker<br>Royal</h1>
+    <h1 class="sp-title" aria-label="Checker LIB">Checker<br>LIB<span class="bc" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM3 7l4.5 4L12 4l4.5 7L21 7l-1.8 10H4.8z"/></svg></span></h1>
     <p class="sp-tag">Jump. Crown. Rule.</p>
     <div class="sp-pieces" aria-hidden="true">
       <div class="pw" style="--d:.4s"><div class="pc b"></div></div>
@@ -230,7 +232,7 @@ h1{margin:0;font-family:var(--fd);font-size:clamp(28px,7vw,36px);line-height:1.0
   <section class="screen" id="home">
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM3 7l4.5 4L12 4l4.5 7L21 7l-1.8 10H4.8z"/></svg></div>
-      <div><h1>Checker Royal</h1><p class="tag">Classic draughts, long-jump kings, modern polish.</p></div>
+      <div><h1 aria-label="Checker LIB">Checker LIB<span class="bc" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM3 7l4.5 4L12 4l4.5 7L21 7l-1.8 10H4.8z"/></svg></span></h1><p class="tag">Classic draughts, long-jump kings, modern polish.</p></div>
     </div>
 
     <button class="mode resume" id="resume" type="button" hidden>
@@ -376,7 +378,7 @@ h1{margin:0;font-family:var(--fd);font-size:clamp(28px,7vw,36px);line-height:1.0
   <section class="screen" id="game" hidden>
     <div class="top">
       <button class="icon" id="btnHome" type="button" aria-label="Back to menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="title"><b id="gTitle">Checker Royal</b><span id="gClock">0:00</span></div>
+      <div class="title"><b id="gTitle">Checker LIB</b><span id="gClock">0:00</span></div>
       <button class="icon" id="btnSound" type="button" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
     </div>
     <div class="pbar" id="barTop"><span class="chip" id="chipTop"></span><div class="pname"><b id="nameTop"></b><div class="tray" id="capTop"></div><span class="think">Thinking</span></div></div>
@@ -1109,7 +1111,7 @@ function copyText(t,done){
 }
 $('btnCopy').addEventListener('click',function(){var b=this;copyText(net.code,function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy code'},1500)})});
 if(!navigator.share)$('btnShare').hidden=true;
-$('btnShare').addEventListener('click',function(){try{navigator.share({title:'Checker Royal',text:'Join my Checker Royal game. Room code: '+net.code+(location.protocol.indexOf('http')===0?'\n'+location.href.split(/[?#]/)[0]:'')})}catch(e){}});
+$('btnShare').addEventListener('click',function(){try{navigator.share({title:'Checker LIB',text:'Join my Checker LIB game. Room code: '+net.code+(location.protocol.indexOf('http')===0?'\n'+location.href.split(/[?#]/)[0]:'')})}catch(e){}});
 (function(){var m=(location.search+location.hash).match(/room=([A-Za-z0-9]{5})/);if(m){setTimeout(function(){showOnline();$('joinCode').value=m[1].toUpperCase();$('joinCode').focus()},50)}})();
 
 function fmt(s){return ((s/60)|0)+':'+('0'+(s%60)).slice(-2)}
