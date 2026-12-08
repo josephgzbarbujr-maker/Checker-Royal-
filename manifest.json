@@ -1,19 +1,26 @@
-Royal",
-  "short_name": "Checker Royal",
-  "start_url": ".",
+{
+  "name": "CHECKER LIB - Liberia's Own",
+  "short_name": "CHECKER LIB",
+  "description": "Liberia's Own Checkers! Play Check-Up with friends in Monrovia & worldwide! 231 to the world.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f0f1a",
-  "theme_color": "#0f0f1a",
+  "background_color": "#0A1A3A",
+  "theme_color": "#BF0A30",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "icon.jpg",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
       "src": "icon.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
-}z
+}
