@@ -177,6 +177,25 @@ h1 .bc svg{fill:var(--brass)}
 .sp-cont{min-height:50px;border-radius:16px;border:1px solid #5a4636;background:rgba(255,255,255,.04);color:#f4ead8;font:700 16px var(--f);cursor:pointer}
 .sp-start:focus-visible,.sp-cont:focus-visible{outline:3px solid #fff3d2;outline-offset:3px}
 .sp-foot{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:12px;color:#8d7f6b;letter-spacing:.06em}
+.mode.online.voicecard{background:linear-gradient(160deg,#2f8f6f,#1d6650)}
+.mode.online.voicecard svg{fill:#a8f0d2}
+details.adv{padding:0}
+details.adv summary{cursor:pointer;padding:14px 16px;font-size:13px;font-weight:700;color:var(--muted);list-style:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv[open] summary{border-bottom:1px solid var(--line)}
+details.adv>*:not(summary){margin:12px 16px}
+details.adv>*:last-child{margin-bottom:16px}
+.testout{font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--fg)}
+.testout:empty{display:none}
+.voice{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.vbtn{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:700 13px var(--f);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.vbtn svg{width:18px;height:18px}
+.vbtn[aria-pressed="true"]{background:var(--bad);color:#2a0600;border-color:transparent}
+.vbtn:disabled{opacity:.45;cursor:default}
+.vbtn.warn{border-color:var(--brass);color:var(--brass)}
+.vbtn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.vstat{flex:1 1 140px;min-width:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+.pbar.talk{border-color:var(--good);box-shadow:0 0 0 2px rgba(127,212,139,.35),0 0 18px rgba(127,212,139,.35)}
 .txt{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:600 16px var(--f);padding:0 14px}
 .txt:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .field{width:100%;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:800 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4em;text-align:center;text-transform:uppercase;padding:0 8px 0 calc(8px + .4em)}
@@ -231,7 +250,7 @@ h1 .bc svg{fill:var(--brass)}
       <button class="sp-start" id="spStart" type="button">START GAME</button>
       <button class="sp-cont" id="spCont" type="button" hidden>Continue game</button>
     </div>
-    <div class="sp-foot">Play the computer · Two players · Online rooms</div>
+    <div class="sp-foot">Computer · Two players · Multiplayer · Online voice</div>
   </div>
 
   <!-- HOME -->
@@ -249,7 +268,11 @@ h1 .bc svg{fill:var(--brass)}
     <div class="modes">
       <button class="mode online" id="playOnline" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm6.9 8h-3a14 14 0 0 0-1.2-5A7 7 0 0 1 18.9 11zM12 5c.8 1 1.5 3 1.8 6h-3.6c.3-3 1-5 1.8-6zM5.1 13h3a14 14 0 0 0 1.2 5A7 7 0 0 1 5.1 13zm3-2h-3a7 7 0 0 1 4.2-5 14 14 0 0 0-1.2 5zM12 19c-.8-1-1.5-3-1.8-6h3.6c-.3 3-1 5-1.8 6zm2.7-1a14 14 0 0 0 1.2-5h3a7 7 0 0 1-4.2 5z"/></svg>
-        <div><b>Play online</b><span>Two phones, one room code</span></div>
+        <div><b>Multiplayer</b><span>Two phones, one room code</span></div>
+      </button>
+      <button class="mode online voicecard" id="playVoice" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>
+        <div><b>Online mode</b><span>Play and talk live, anywhere in the world</span></div>
       </button>
       <button class="mode main" id="playAi" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v2H5v4h2v2l-2 6h14l-2-6v-2h2V9h-2V7a5 5 0 0 0-5-5zm-2 8h4v2h-4z"/></svg>
@@ -352,7 +375,7 @@ h1 .bc svg{fill:var(--brass)}
   <section class="screen" id="online" hidden>
     <div class="top">
       <button class="icon" id="btnOnBack" type="button" aria-label="Back to menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="title"><b>Play online</b><span>Two phones, one room</span></div>
+      <div class="title"><b id="onTitle">Multiplayer</b><span id="onSub">Two phones, one room</span></div>
       <span style="width:44px"></span>
     </div>
     <div class="card">
@@ -372,11 +395,23 @@ h1 .bc svg{fill:var(--brass)}
       <input class="field" id="joinCode" type="text" inputmode="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code">
       <button class="btn primary wide" id="btnJoin" type="button">Join room</button>
     </div>
+    <div class="card voicenote" id="voiceNote" hidden>
+      <h2>Voice chat is on</h2>
+      <p class="hintline">Allow the microphone when your browser asks. Use headphones so your friend does not hear an echo. Voice rooms have a code that starts with the letter V.</p>
+    </div>
     <div class="netmsg" id="netMsg" role="status" aria-live="polite"></div>
+    <details class="card adv" id="advBox">
+      <summary>Connection settings (optional)</summary>
+      <p class="hintline">Voice goes directly between the two phones. On some networks, such as certain mobile data plans, a relay server is needed. If voice will not connect, paste the link or JSON from a TURN service here, for example a free Metered account. Leave it empty otherwise.</p>
+      <input class="txt" id="turnInp" type="text" autocomplete="off" spellcheck="false" placeholder="https://yourapp.metered.live/api/v1/turn/credentials?apiKey=...">
+      <button class="btn" id="btnTest" type="button">Run connection check</button>
+      <div class="testout" id="testOut" role="status" aria-live="polite"></div>
+    </details>
     <div class="card rules">
       <h2>How it works</h2>
       <p>One player creates a room and shares the five-letter code. The other player types it in. The room creator plays first as red. Both phones need an internet connection, and keep this page open during the game. It connects phone to phone when it can and through a relay when it can't, so it works across countries.</p>
       <p>Moves are checked on both phones, so every move has to be legal. You can send quick reactions during the game.</p>
+      <p id="voiceHow" hidden>In Online mode you can also talk to each other during the game. Mute your microphone or turn off the sound any time from the voice bar under the board.</p>
     </div>
   </section>
 
@@ -391,6 +426,12 @@ h1 .bc svg{fill:var(--brass)}
     <div id="boardWrap"><div id="board" role="grid" aria-label="Checkers board"></div><div class="files" id="files" aria-hidden="true"></div><div class="ranks" id="ranks" aria-hidden="true"></div></div>
     <div class="pbar" id="barBot"><span class="chip" id="chipBot"></span><div class="pname"><b id="nameBot"></b><div class="tray" id="capBot"></div><span class="think">Thinking</span></div></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="voice" id="voice" hidden>
+      <button class="vbtn" id="vMic" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="vMicT">Mic on</span></button>
+      <button class="vbtn" id="vSpk" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span id="vSpkT">Sound on</span></button>
+      <span class="vstat" id="vStat" role="status" aria-live="polite">Connecting voice...</span>
+      <button class="vbtn warn" id="vTap" type="button" hidden>Tap to hear your friend</button>
+    </div>
     <div class="reacts" id="reacts" hidden>
       <button type="button" data-e="👍" aria-label="Thumbs up">👍</button><button type="button" data-e="😮" aria-label="Wow">😮</button>
       <button type="button" data-e="😂" aria-label="Laugh">😂</button><button type="button" data-e="🔥" aria-label="Fire">🔥</button>
@@ -417,6 +458,7 @@ h1 .bc svg{fill:var(--brass)}
   </div>
 </div>
 <div id="pop" role="status" aria-live="polite"></div>
+<audio id="remoteAudio" autoplay playsinline></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="window.__peerFail=1"></script>
 <script>
@@ -554,7 +596,7 @@ var PNAMES={classic:['Red','Black'],ivory:['Ivory','Ebony'],royal:['Blue','Gold'
 
 /* ================= settings, stats, saved game ================= */
 var KEY='checkers-arena-v2',SAVEKEY='checkers-arena-v2-game';
-var set={diff:'2',speed:'slow',color:'r',rules:'flying',assist:'on',theme:'dark',board:'classic',pieces:'classic',sound:'on',music:'on',p1:'Joseph',p2:'Mensah'};
+var set={diff:'2',speed:'slow',color:'r',rules:'flying',assist:'on',theme:'dark',board:'classic',pieces:'classic',sound:'on',music:'on',p1:'Joseph',p2:'Mensah',turn:''};
 var stats={w:0,l:0,d:0,streak:0,best:0};
 try{
   var sv=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -887,12 +929,23 @@ function endGame(winner,resigned){
 }
 
 /* ================= online rooms (PeerJS, peer to peer) ================= */
-var net={peer:null,conn:null,role:null,code:'',lastSeen:0,hb:null,watch:null,hostColor:'r',relay:null,gn:0,ackN:0,stT:null,remMe:false,remOpp:false,started:false,joinT:null};
+var net={sid:0,peer:null,conn:null,role:null,code:'',lastSeen:0,hb:null,watch:null,hostColor:'r',relay:null,voice:false,wantVoice:false,gn:0,ackN:0,stT:null,remMe:false,remOpp:false,started:false,joinT:null};
 var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-var PEER_OPTS={debug:0,config:{iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
-]}};
+var BASE_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}];
+/* ICE servers: public STUN, plus a TURN relay if the player pasted one in Connection settings */
+function getIce(cb){
+  var raw=String(set.turn||'').trim(),done=false;
+  function fin(extra){if(done)return;done=true;cb({debug:0,config:{iceServers:BASE_ICE.concat(extra||[])}})}
+  if(!raw)return fin();
+  function fromJson(j){return Array.isArray(j)?j:(j&&Array.isArray(j.iceServers)?j.iceServers:[])}
+  if(raw.charAt(0)==='['||raw.charAt(0)==='{'){try{fin(fromJson(JSON.parse(raw)))}catch(e){fin()}return}
+  if(/^https:\/\//i.test(raw)){
+    var tm=setTimeout(function(){fin()},4000);
+    fetch(raw).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);fin(fromJson(j))}).catch(function(){clearTimeout(tm);fin()});
+    return;
+  }
+  fin();
+}
 var LOAD_MSG='The online connection library did not load. Open this file in Chrome or Safari (not inside a preview), make sure you are online, then reload.';
 function peerErr(e){
   var t=e&&e.type;
@@ -939,11 +992,130 @@ function relayConn(relay,peerId){
   relay.on('fail',function(){if(c.open){c.open=false;c.emit('close')}});
   return c;
 }
-function genCode(){var c='';for(var i=0;i<5;i++)c+=ALPHA[(Math.random()*ALPHA.length)|0];return c}
+
+/* ---------- voice chat (Online mode) ---------- */
+var SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+var voice={stream:null,hasMic:false,call:null,muted:false,deaf:false,ready:null,ctx:null,an:{},timer:null,oppMuted:false,state:'idle',failT:null,askT:null,asked:0,callee:''};
+function vEl(id){return document.getElementById(id)}
+function vCtx(){if(!voice.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)voice.ctx=new AC()}if(voice.ctx&&voice.ctx.state==='suspended')voice.ctx.resume();return voice.ctx}
+function silentStream(){var c=vCtx();return c?c.createMediaStreamDestination().stream:null}
+/* called inside the Create / Join tap so the browser allows the microphone and audio playback */
+function voiceInit(){
+  voice.state='mic';voice.muted=false;voice.deaf=false;voice.oppMuted=false;voice.asked=0;
+  var ra=vEl('remoteAudio');ra.muted=false;try{ra.src=SILENT_WAV;var pp=ra.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
+  vCtx();
+  voice.ready=new Promise(function(res){
+    function fallback(){voice.hasMic=false;voice.stream=silentStream();res()}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fallback();return}
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(st){
+      voice.hasMic=true;voice.stream=st;res();vUpdate();
+    }).catch(function(){fallback();vUpdate()});
+  });
+}
+function vStatText(){
+  if(!net.voice)return '';
+  if(voice.state==='live'){
+    if(!voice.hasMic)return 'Listening only. Microphone is blocked.';
+    return voice.oppMuted?'Voice live. Your friend’s mic is off.':'Voice live';
+  }
+  if(voice.state==='fail')return 'Voice did not connect. The game still works. A relay may be needed, see Connection settings.';
+  return 'Connecting voice...';
+}
+function vUpdate(){
+  var bar=vEl('voice');if(!bar)return;
+  vEl('vStat').textContent=vStatText();
+  var mic=vEl('vMic');
+  mic.disabled=!voice.hasMic;mic.setAttribute('aria-pressed',String(voice.muted));
+  vEl('vMicT').textContent=!voice.hasMic?'No mic':voice.muted?'Mic off':'Mic on';
+  vEl('vSpk').setAttribute('aria-pressed',String(voice.deaf));
+  vEl('vSpkT').textContent=voice.deaf?'Sound off':'Sound on';
+}
+function playRemote(rs){
+  var ra=vEl('remoteAudio');ra.srcObject=rs;ra.muted=voice.deaf;
+  var p=ra.play();
+  if(p&&p.catch)p.catch(function(){vEl('vTap').hidden=false});
+  watchLevel('opp',rs);
+}
+function attachCall(c){
+  if(voice.call&&voice.call!==c){try{voice.call.close()}catch(e){}}
+  voice.call=c;
+  c.on('stream',function(rs){if(voice.call!==c)return;voice.state='live';clearTimeout(voice.failT);clearInterval(voice.askT);playRemote(rs);vUpdate()});
+  c.on('close',function(){if(voice.call===c){voice.state='connecting';vUpdate()}});
+  c.on('error',function(){});
+}
+/* host: dial the guest's peer id. guest: answer */
+function voiceAnswerSetup(p){
+  p.on('call',function(c){voice.ready.then(function(){try{c.answer(voice.stream)}catch(e){}attachCall(c)})});
+}
+function voiceStart(){
+  /* called once the game has started */
+  if(!net.voice)return;
+  vUpdate();
+  clearTimeout(voice.failT);
+  voice.failT=setTimeout(function(){if(voice.state!=='live'){voice.state='fail';vUpdate()}},22000);
+  if(net.role==='guest'){
+    clearInterval(voice.askT);voice.asked=0;
+    function ask(){
+      if(voice.state==='live'||voice.asked++>3){clearInterval(voice.askT);return}
+      if(net.peer&&net.peer.id&&!net.peer.destroyed)netSend({t:'vid',id:net.peer.id});
+    }
+    voice.ready.then(function(){ask();voice.askT=setInterval(ask,7000)});
+  }
+}
+function voiceDial(id){
+  if(!net.voice||!net.peer||typeof id!=='string'||id.length>80)return;
+  if(voice.call&&voice.callee===id&&voice.state==='live')return;
+  voice.ready.then(function(){
+    if(!net.peer||!net.voice)return;
+    try{var c=net.peer.call(id,voice.stream);voice.callee=id;if(c)attachCall(c)}catch(e){}
+  });
+}
+function watchLevel(who,stream){
+  var c=vCtx();if(!c||!stream||!stream.getAudioTracks().length)return;
+  try{
+    var src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=512;src.connect(an);
+    if(voice.an[who])try{voice.an[who].src.disconnect()}catch(e){}
+    voice.an[who]={an:an,src:src,buf:new Uint8Array(an.fftSize)};
+  }catch(e){return}
+  if(!voice.timer)voice.timer=setInterval(levels,150);
+}
+function levels(){
+  ['me','opp'].forEach(function(w){
+    var a=voice.an[w],bar=vEl(w==='me'?'barBot':'barTop');if(!bar)return;
+    if(!a){bar.classList.remove('talk');return}
+    a.an.getByteTimeDomainData(a.buf);var sum=0;
+    for(var i=0;i<a.buf.length;i++){var v=(a.buf[i]-128)/128;sum+=v*v}
+    var rms=Math.sqrt(sum/a.buf.length);
+    var on=rms>0.04&&!(w==='me'&&voice.muted)&&!(w==='opp'&&voice.deaf);
+    bar.classList.toggle('talk',on);
+  });
+}
+function voiceStop(){
+  clearTimeout(voice.failT);clearInterval(voice.askT);clearInterval(voice.timer);voice.timer=null;
+  try{if(voice.call)voice.call.close()}catch(e){}
+  voice.call=null;voice.callee='';
+  if(voice.stream){try{voice.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+  voice.stream=null;voice.hasMic=false;voice.state='idle';
+  for(var k in voice.an){try{voice.an[k].src.disconnect()}catch(e){}}
+  voice.an={};
+  var ra=vEl('remoteAudio');if(ra){try{ra.pause();ra.srcObject=null;ra.removeAttribute('src')}catch(e){}}
+  ['barTop','barBot'].forEach(function(id){var b=vEl(id);if(b)b.classList.remove('talk')});
+  var t=vEl('vTap');if(t)t.hidden=true;
+}
+vEl('vMic').addEventListener('click',function(){
+  if(!voice.hasMic||!voice.stream)return;
+  voice.muted=!voice.muted;
+  voice.stream.getAudioTracks().forEach(function(t){t.enabled=!voice.muted});
+  netSend({t:'mic',on:!voice.muted});vUpdate();
+});
+vEl('vSpk').addEventListener('click',function(){voice.deaf=!voice.deaf;vEl('remoteAudio').muted=voice.deaf;vUpdate()});
+vEl('vTap').addEventListener('click',function(){var ra=vEl('remoteAudio');ra.muted=voice.deaf;var p=ra.play();if(p&&p.then)p.then(function(){vEl('vTap').hidden=true}).catch(function(){});});
+var ALPHA_NV=ALPHA.replace('V','');
+function genCode(v){var c=v?'V':ALPHA_NV[(Math.random()*ALPHA_NV.length)|0];for(var i=1;i<5;i++)c+=ALPHA[(Math.random()*ALPHA.length)|0];return c}
 function netMsg(t,cls){var el=$('netMsg');el.textContent=t||'';el.className='netmsg'+(cls?' '+cls:'')}
 function netSend(o){if(net.conn&&net.conn.open){try{net.conn.send(o)}catch(e){}}}
 function netClose(){
-  clearInterval(net.hb);clearInterval(net.watch);clearTimeout(net.joinT);clearInterval(net.stT);net.gn=0;net.ackN=0;
+  clearInterval(net.hb);clearInterval(net.watch);clearTimeout(net.joinT);clearInterval(net.stT);net.gn=0;net.ackN=0;net.sid++;voiceStop();
   var oc=net.conn,op=net.peer,rl=net.relay;net.peer=null;net.conn=null;net.relay=null;
   try{if(oc)oc.close()}catch(e){}
   try{if(op)op.destroy()}catch(e){}
@@ -951,14 +1123,21 @@ function netClose(){
   net.role=null;net.started=false;net.remMe=net.remOpp=false;net.code=net.code||'';
   $('hostRoom').hidden=true;$('hostIdle').hidden=false;
 }
-function showOnline(){
+function showOnline(voiceMode){
+  net.wantVoice=voiceMode===true;
+  $('onTitle').textContent=net.wantVoice?'Online mode':'Multiplayer';
+  $('onSub').textContent=net.wantVoice?'Play and talk live':'Two phones, one room';
+  $('voiceNote').hidden=!net.wantVoice;$('voiceHow').hidden=!net.wantVoice;
+  $('turnInp').value=set.turn||'';
   $('home').hidden=true;$('game').hidden=true;$('online').hidden=false;window.scrollTo(0,0);audio();
   $('hostRules').textContent='Rules: '+(set.rules==='flying'?'long-jump kings':'short kings')+'. Change this in Game setup on the menu. You play first as red.';
   netMsg('');
 }
 function createRoom(){
   netClose();netMsg('Creating your room...');
-  net.role='host';net.code=genCode();net.hostColor='r';
+  net.voice=net.wantVoice;if(net.voice)voiceInit();
+  var sid=net.sid;
+  net.role='host';net.code=genCode(net.voice);net.hostColor='r';
   var shown=false;
   function show(){if(shown)return;shown=true;clearTimeout(net.joinT);netMsg('');$('roomCode').textContent=net.code;$('hostRoom').hidden=false;$('hostIdle').hidden=true;sfx.select()}
   /* relay listener: works even when a direct link is blocked */
@@ -972,17 +1151,19 @@ function createRoom(){
   rl.on('limit',function(){netMsg('The relay is busy right now. Wait a minute and try again.','bad')});
   rl.start();
   /* direct phone-to-phone link, used when the networks allow it */
-  var p=null;
-  if(window.Peer){try{p=new Peer('checker-royal-'+net.code,PEER_OPTS)}catch(e){p=null}}
-  if(p){
+  if(window.Peer)getIce(function(opts){
+    if(sid!==net.sid)return;
+    var p=null;
+    try{p=new Peer('checker-royal-'+net.code,opts)}catch(e){p=null}
+    if(!p)return;
     net.peer=p;
     p.on('open',show);
     p.on('connection',function(c){
       if(net.conn){c.on('open',function(){try{c.send({t:'full'})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}},300)});return}
       wire(c);
     });
-    p.on('error',function(e){if(e.type==='unavailable-id')createRoom()});
-  }
+    p.on('error',function(e){if(e.type==='unavailable-id'){net.wantVoice=net.voice;createRoom()}});
+  });
   net.joinT=setTimeout(function(){
     if(!shown){netMsg('Could not reach the room servers. Check your internet, turn off VPN or data saver, and try again.','bad');netClose()}
   },12000);
@@ -991,12 +1172,14 @@ function joinRoom(){
   var code=$('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){netMsg('Enter the five-character room code.','bad');return}
   netClose();net.role='guest';net.code=code;netMsg('Joining room '+code+'...');
+  net.voice=code.charAt(0)==='V';if(net.voice)voiceInit();
+  var sid=net.sid;
   var usedRelay=false;
   function viaRelay(){
     if(usedRelay||(net.conn&&net.conn.open))return;
     usedRelay=true;
     if(net.conn){var oc=net.conn;net.conn=null;try{oc.close()}catch(e){}}
-    if(net.peer){var pp=net.peer;net.peer=null;try{pp.destroy()}catch(e){}}
+    if(net.peer&&!net.voice){var pp=net.peer;net.peer=null;try{pp.destroy()}catch(e){}}
     netMsg('Connecting through the relay...');
     var rl=new Relay('checkerroyal-'+code);net.relay=rl;var tries=0,tm=null;
     rl.on('ready',function(){
@@ -1013,17 +1196,21 @@ function joinRoom(){
     net.joinT=setTimeout(function(){if(!net.started)netMsg('Could not connect to that room. Check the code and make sure the host is still on the waiting screen.','bad')},16000);
   }
   if(!window.Peer){viaRelay();return}
-  var p;try{p=new Peer(undefined,PEER_OPTS)}catch(e){viaRelay();return}
-  net.peer=p;
-  p.on('open',function(){wire(p.connect('checker-royal-'+code,{reliable:true}))});
-  p.on('error',function(){viaRelay()});
-  net.joinT=setTimeout(viaRelay,6000);
+  getIce(function(opts){
+    if(sid!==net.sid)return;
+    var p;try{p=new Peer(undefined,opts)}catch(e){viaRelay();return}
+    net.peer=p;
+    if(net.voice)voiceAnswerSetup(p);
+    p.on('open',function(){if(usedRelay||net.conn)return;wire(p.connect('checker-royal-'+code,{reliable:true}))});
+    p.on('error',function(){viaRelay()});
+    net.joinT=setTimeout(viaRelay,6000);
+  });
 }
 function wire(c){
   net.conn=c;net.lastSeen=Date.now();
   c.on('open',function(){
     net.lastSeen=Date.now();
-    if(net.role==='host'&&!net.started){startOnline();showGame();newGame(G);popText('Opponent joined. Game on!')}
+    if(net.role==='host'&&!net.started){startOnline();showGame();newGame(G);popText('Opponent joined. Game on!');voiceStart()}
     if(net.role==='guest'){netSend({t:'hello'});[1500,3500,6000].forEach(function(ms){setTimeout(function(){if(!net.started&&net.conn===c)netSend({t:'hello'})},ms)})}
     clearInterval(net.hb);clearInterval(net.watch);
     var hbMs=c.relay?45000:4000,toMs=c.relay?130000:18000;
@@ -1053,19 +1240,21 @@ function onNet(d){
   net.lastSeen=Date.now();
   if(!d||!d.t)return;
   if(d.t==='hello'&&net.role==='host'){
-    if(!net.started){startOnline();showGame();newGame(G);popText('Opponent joined. Game on!')}
+    if(!net.started){startOnline();showGame();newGame(G);popText('Opponent joined. Game on!');voiceStart()}
   }else if(d.t==='ack'&&net.role==='host'){net.ackN=Math.max(net.ackN,d.n||0)}
   else if(d.t==='start'&&net.role==='guest'){
     if(!(d.n>net.gn)){netSend({t:'ack',n:d.n});return}
     net.gn=d.n;netSend({t:'ack',n:d.n});
     net.started=true;net.remMe=net.remOpp=false;clearTimeout(net.joinT);net.hostColor=d.hostColor;
     G={mode:'online',diff:set.diff,color:foe(d.hostColor),rules:d.rules==='flying'?'flying':'american'};
-    showGame();newGame(G);if(d.n===1)popText('Joined. Game on!');
+    showGame();newGame(G);if(d.n===1){popText('Joined. Game on!');voiceStart()}
   }else if(d.t==='move'){remoteMove(d)}
   else if(d.t==='resign'&&G&&G.mode==='online'&&!over){
     resetTransient();over=true;stopClock();render(false);endGame(hs,true);
   }else if(d.t==='rematch'){net.remOpp=true;checkRematch()}
   else if(d.t==='react'&&typeof d.e==='string'&&d.e.length<8)popText('Opponent '+d.e);
+  else if(d.t==='vid'&&net.role==='host'){voiceDial(d.id)}
+  else if(d.t==='mic'){voice.oppMuted=d.on===false;vUpdate()}
   else if(d.t==='full'){netMsg('That room already has two players.','bad');netClose()}
 }
 function remoteMove(d){
@@ -1104,7 +1293,63 @@ document.querySelectorAll('#reacts button').forEach(function(b){b.addEventListen
   var now=Date.now();if(now-lastReact<1000)return;lastReact=now;
   netSend({t:'react',e:b.dataset.e});popText('You '+b.dataset.e);
 })});
-$('playOnline').addEventListener('click',showOnline);
+$('playOnline').addEventListener('click',function(){showOnline(false)});
+$('playVoice').addEventListener('click',function(){showOnline(true)});
+
+/* ---------- connection check ---------- */
+function runCheck(){
+  var out=$('testOut'),btn=$('btnTest'),lines=[];btn.disabled=true;
+  function say(t){lines.push(t);out.textContent=lines.join('\n')}
+  function step(name,fn){return new Promise(function(res){var done=false;function end(m){if(done)return;done=true;say(m);res()}fn(end)})}
+  say('Checking...');lines.length=0;
+  /* 1 microphone */
+  step('mic',function(end){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){end('Microphone: NOT AVAILABLE. Open the game from an https:// link (not a saved file) in Safari or Chrome.');return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      var c=vCtx(),peak=0,tm;
+      if(!c){st.getTracks().forEach(function(t){t.stop()});end('Microphone: allowed.');return}
+      var src=c.createMediaStreamSource(st),an=c.createAnalyser();an.fftSize=512;src.connect(an);var b=new Uint8Array(512);
+      say('Microphone: allowed. Say something for 3 seconds...');
+      var iv=setInterval(function(){an.getByteTimeDomainData(b);for(var i=0;i<512;i++){var v=Math.abs(b[i]-128)/128;if(v>peak)peak=v}},100);
+      tm=setTimeout(function(){clearInterval(iv);try{src.disconnect()}catch(e){}st.getTracks().forEach(function(t){t.stop()});
+        lines.pop();end(peak>0.05?'Microphone: OK, your voice was heard.':'Microphone: allowed but silent. Check that it is not muted and try again.')},3000);
+    }).catch(function(){end('Microphone: BLOCKED. Allow the microphone for this site in your browser settings, then reload.')});
+  }).then(function(){
+  /* 2 room server */
+  return step('srv',function(end){
+    if(!window.Peer){end('Room server: the connection library did not load. Check your internet or turn off content blockers.');return}
+    getIce(function(opts){
+      var p,tm;try{p=new Peer(undefined,opts)}catch(e){end('Room server: failed to start.');return}
+      tm=setTimeout(function(){try{p.destroy()}catch(e){}end('Room server: NOT REACHABLE. The direct link will not work on this network.')},8000);
+      p.on('open',function(){clearTimeout(tm);try{p.destroy()}catch(e){}end('Room server: OK.')});
+      p.on('error',function(){clearTimeout(tm);try{p.destroy()}catch(e){}end('Room server: NOT REACHABLE. The direct link will not work on this network.')});
+    });
+  })}).then(function(){
+  /* 3 relay */
+  return step('rl',function(end){
+    var rl=new Relay('checkerroyal-test'+genCode(false)),tm=setTimeout(function(){try{rl.stop()}catch(e){}end('Backup relay: NOT REACHABLE. Try Wi-Fi instead of mobile data, or turn off VPN and data saver.')},8000);
+    rl.on('ready',function(){clearTimeout(tm);try{rl.stop()}catch(e){}end('Backup relay: OK.')});
+    rl.on('fail',function(){clearTimeout(tm);try{rl.stop()}catch(e){}end('Backup relay: NOT REACHABLE. Try Wi-Fi instead of mobile data, or turn off VPN and data saver.')});
+    rl.start();
+  })}).then(function(){
+  /* 4 direct route and voice relay */
+  return step('ice',function(end){
+    if(!window.RTCPeerConnection){end('Voice: this browser has no voice support.');return}
+    getIce(function(opts){
+      var pc,kinds={},tm;try{pc=new RTCPeerConnection(opts.config)}catch(e){end('Voice: failed to start.');return}
+      function fin(){clearTimeout(tm);try{pc.close()}catch(e){}
+        if(kinds.relay)end('Voice route: OK, a relay server is working. Voice should connect anywhere.');
+        else if(kinds.srflx)end('Voice route: OK for most networks. If voice will not connect between two countries, add a TURN relay in the box above.');
+        else end('Voice route: BLOCKED on this network. Add a TURN relay in the box above, or switch to Wi-Fi.')}
+      pc.onicecandidate=function(e){if(!e.candidate){fin();return}var m=/ typ (\w+)/.exec(e.candidate.candidate);if(m)kinds[m[1]]=1};
+      pc.createDataChannel('x');pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).catch(function(){fin()});
+      tm=setTimeout(fin,7000);
+    });
+  })}).then(function(){btn.disabled=false;say('Done. Both players should run this check if a room will not connect.')});
+}
+$('btnTest').addEventListener('click',runCheck);
+
+$('turnInp').addEventListener('input',function(){set.turn=$('turnInp').value.trim();persist()});
 $('btnOnBack').addEventListener('click',showHome);
 $('btnCreate').addEventListener('click',createRoom);
 $('btnCancel').addEventListener('click',function(){netClose();netMsg('')});
@@ -1134,8 +1379,9 @@ function beginGame(g){
   G=g;FLYING=G.rules==='flying';hs=G.color;flipped=(G.mode!=='pvp'&&hs==='b');
   var onl=G.mode==='online';
   $('modal').hidden=true;$('mAgain').hidden=false;$('mAgain').disabled=false;$('mAgain').textContent=onl?'Rematch':'Play again';
-  $('gTitle').textContent=G.mode==='ai'?'vs Computer':onl?'Online · '+net.code:'Two players';
+  $('gTitle').textContent=G.mode==='ai'?'vs Computer':onl?(net.voice?'Online mode':'Multiplayer')+' · '+net.code:'Two players';
   ['btnUndo','btnHint','btnRestart'].forEach(function(id){$(id).hidden=onl});
+  $('voice').hidden=!(onl&&net.voice);if(onl&&net.voice)vUpdate();
   $('reacts').hidden=!onl;$('actions').classList.toggle('online',onl);
   buildBoard();
 }
